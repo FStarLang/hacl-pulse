@@ -315,6 +315,12 @@ let rdiv_eq (v0 v: Seq.seq S8.t) (odd: bool)
     if odd then Seq.lemma_eq_intro (vals v) (gadd (vals v0) Poly.rdiv_block)
     else Seq.lemma_eq_intro (vals v) (vals v0)
 
+(** A natural below two is a bit.  Proved on its own: in the context of
+    [shl_inv_step] Z3 can take seconds to find this case split. *)
+let bit_cases (c: nat)
+  : Lemma (requires c < 2) (ensures c == 0 \/ c == 1)
+  = ()
+
 (** A carry bit into the bottom of an even byte is disjoint from it. *)
 let or_low (c r: elem)
   : Lemma (requires (c == 0 \/ c == 1) /\ r % 2 == 0)
@@ -365,7 +371,7 @@ let shl_inv_step (v0 vv: Seq.seq S8.t) (i: nat) (r: S8.t)
     let carry : elem = nxt / pow2 7 in
     assert (nxt / 128 < 2);
     assert (carry == nxt / 128);
-    assert (carry == 0 \/ carry == 1);
+    bit_cases carry;
     or_low carry rest;
     assert (S8.v r == Poly.shl_byte (vals v0) i);
     vals_upd vv i r
