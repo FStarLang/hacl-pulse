@@ -530,7 +530,12 @@ ensures exists* (vout: Seq.seq S8.t).
     one at a time.  The samplers use it.  The one-shot sponges keep the
     byte loop: inlined next to the absorb rounds, the lane loop shifts
     gcc's register allocation of the whole function and costs SHA3-256
-    six percent. *)
+    six percent.
+
+    [--z3refresh]: after the byte-wise squeezes above, the solver can no
+    longer prove even that the lane loop ends with [l == nl], which a fresh
+    solver does at once. *)
+#push-options "--z3refresh"
 inline_for_extraction
 fn squeeze_block_lanes (out: A.array S8.t) (base: SZ.t) (cnt: SZ.t)
                        (st: A.array S64.t) (#pst: perm) (#vst: erased (Seq.seq S64.t))
@@ -581,6 +586,7 @@ ensures exists* (vout: Seq.seq S8.t).
   squeeze_bytes out base cnt st (SZ.mul nl 8sz) vout0;
 }
 
+#pop-options
 #pop-options
 
 #push-options "--z3rlimit 100"

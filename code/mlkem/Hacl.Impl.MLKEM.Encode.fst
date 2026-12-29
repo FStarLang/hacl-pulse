@@ -335,6 +335,7 @@ ensures exists* v. A.pts_to dst v ** A.pts_to b #p vb **
       Math.lemma_mult_le_right (pow2 (SZ.v vn)) (S8.v bk) 256;
       Math.pow2_plus 8 12;
       Math.small_mod (S8.v bk * pow2 (SZ.v vn)) (pow2 64);
+      Math.small_mod (SZ.v vn) (pow2 32);
       let y = S64.shift_left (Cast.u8_to_u64 bk) (SZ.sizet_to_uint32 vn);
       assert (pure (S64.v y == S8.v bk * pow2 (SZ.v vn)));
       dec_read vb (SZ.v d * SZ.v vi) (SZ.v vn) (SZ.v vp);
