@@ -147,6 +147,12 @@ let hw_step (k: nat) (i: nat) (j: nat)
     hb_step a i;
     weigh (hb a i) (hb a (i + 1)) (mag a i) (pow2 (64 * j))
 
+(** Taking digit [j] changes only the [j]-th term. *)
+let rv_next (k: nat) (i: nat) (j: nat { j < 4 })
+  : Lemma (rv k i (j + 1) + 32 * hw k (i + 1) j == rv k i j + hw k i j)
+  = match j with
+    | 0 -> () | 1 -> () | 2 -> () | 3 -> ()
+
 (** One addition: a positive digit adds [m 2^{64 j}], a negative one is
     what the next value plus [m 2^{64 j}] makes. *)
 let rv_step (k: nat) (i: nat) (j: nat { j < 4 })
@@ -154,8 +160,7 @@ let rv_step (k: nat) (i: nat) (j: nat { j < 4 })
            then rv k i (j + 1) == rv k i j + mag (piece k j) i * pow2 (64 * j)
            else rv k i j == rv k i (j + 1) + mag (piece k j) i * pow2 (64 * j))
   = hw_step k i j;
-    match j with
-    | 0 -> () | 1 -> () | 2 -> () | 3 -> ()
+    rv_next k i j
 
 (** Every partial sum is a natural number, and so is the multiple it adds. *)
 let mag_nat (k: nat) (i: nat) (j: nat)

@@ -217,6 +217,8 @@ let step3_ble (s: Seq.seq nat)
     carry_run_len r (nl - 1);
     carry_run_ok r (nl - 1);
     let q = step3 s in
+    assert (eval q == eval r);
+    assert (eval q % prime == eval s % prime);
     assert (vat q 0 < base /\ vat q 1 < base /\ vat q 2 < base /\ vat q 3 < base);
     four_digits q
 
@@ -321,6 +323,15 @@ let over_sub (s: Seq.seq nat)
 
 let freeze_spec (s: Seq.seq nat) : Seq.seq nat = fin (step3 s)
 
+let proper_felem (s: Seq.seq nat)
+  : Lemma (requires proper s) (ensures felem s)
+  = assert_norm (nl == 5);
+    assert_norm (hib <= lim);
+    assert_norm (base - 1 <= lim);
+    let aux (i: nat) : Lemma (i < Seq.length s ==> Seq.index s i <= lim) =
+      if i < Seq.length s then assert (vat s i == Seq.index s i) in
+    Classical.forall_intro aux
+
 let freeze_ok (s: Seq.seq nat)
   : Lemma (requires felem s)
           (ensures felem (freeze_spec s) /\ proper (freeze_spec s) /\
@@ -335,11 +346,13 @@ let freeze_ok (s: Seq.seq nat)
     assert (proper r);
     if over r then begin
       over_sub r;
+      proper_felem (freeze_spec s);
       Math.lemma_mod_plus (eval (freeze_spec s)) 1 prime;
       Math.small_mod (eval (freeze_spec s)) prime
     end
     else begin
       not_over_lt r;
+      proper_felem (freeze_spec s);
       Math.small_mod (eval (freeze_spec s)) prime
     end
 

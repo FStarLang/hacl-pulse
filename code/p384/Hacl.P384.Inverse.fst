@@ -85,6 +85,14 @@ let sq2 (b x y z: P.felem) (k: nat)
 
 let nb (h: SZ.t) (odd: bool) : nat = 2 * SZ.v h + (if odd then 1 else 0)
 
+(** The squaring counts of {!finv}, computed once outside its context. *)
+let nb_vals (_: unit)
+  : Lemma (nb 0sz true == 1 /\ nb 1sz false == 2 /\ nb 1sz true == 3 /\
+           nb 3sz false == 6 /\ nb 7sz true == 15 /\ nb 15sz false == 30 /\
+           nb 16sz true == 33 /\ nb 30sz false == 60 /\ nb 47sz false == 94 /\
+           nb 60sz false == 120)
+  = ()
+
 (** [a := a^(2^n)] with [n = 2h + odd], squaring back and forth between
     [a] and [t]. *)
 fn sqrn (a t: A.array S64.t) (h: SZ.t) (odd: bool)
@@ -162,6 +170,7 @@ ensures exists* (vo': Seq.seq S64.t).
 {
   let b = Ghost.elift1 fev va;
   ex_one (fev va);
+  nb_vals ();
   let z = S64.zero;
   let mut t = [| z; 6sz |];
   Mem.track t; A.pts_to_len t; let mut x2 = [| z; 6sz |];

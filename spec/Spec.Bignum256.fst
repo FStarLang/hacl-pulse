@@ -573,6 +573,7 @@ let store_byte_ok (s: Seq.seq nat) (b: Seq.seq S8.t) (i: nat { i < 32 })
                      (Seq.index s (i / 4) / pow2 (8 * (i % 4))) % 256)
   = Math.lemma_mod_lt i 4;
     Math.euclidean_division_definition i 4;
+    assert (i == 4 * (i / 4) + i % 4);
     store_shape s b (i / 4) (i % 4)
 
 (** Writing each limb out as four bytes produces the little-endian encoding.

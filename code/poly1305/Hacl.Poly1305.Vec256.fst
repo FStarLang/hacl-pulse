@@ -173,7 +173,8 @@ let col_lane (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4: V.t) (i: nat)
     let p3 = V.mul32 a3 b3 in
     let p4 = V.mul32 a4 b4 in
     mul_lane a0 b0 i; mul_lane a1 b1 i; mul_lane a2 b2 i; mul_lane a3 b3 i; mul_lane a4 b4 i;
-    assert_norm (5 * pow2 58 < pow2 64);
+    assert_norm (pow2 58 == 0x400000000000000);
+    assert_norm (pow2 64 == 0x10000000000000000);
     add_lane p0 p1 i;
     add_lane (V.add64 p0 p1) p2 i;
     add_lane (V.add64 (V.add64 p0 p1) p2) p3 i;
