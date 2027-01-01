@@ -295,6 +295,9 @@ ensures exists* v. A.pts_to dst v ** A.pts_to bs #p vb **
     let hi = SZ.add lo 256sz;
     let blo = SZ.mul vi el;
     let bhi = SZ.add blo el;
+    assert (pure (SZ.v blo == SZ.v vi * (32 * SZ.v d)));
+    assert (pure (SZ.v bhi == SZ.v vi * (32 * SZ.v d) + 32 * SZ.v d));
+    assert (pure (SZ.v bhi <= A.length bs));
     with w0. assert (A.pts_to dst w0);
     let bbl = Sub.sub bs blo bhi;
     let bl = Sub.sub dst lo hi;

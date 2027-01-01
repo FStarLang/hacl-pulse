@@ -326,9 +326,11 @@ let sk_decode_encode (p: params) (rho key: Seq.lseq S8.t 32) (tr: Seq.lseq S8.t 
           (ensures (let sp = sk_decode p (sk_encode p rho key tr s1 s2 t0) in
                     sp.sk_rho == rho /\ sp.sk_key == key /\ sp.sk_tr == tr /\
                     sp.sk_s1 == s1 /\ sp.sk_s2 == s2 /\ sp.sk_t0 == t0))
-  = assert_norm (pow2 12 == 4096);
+  = let e = eta_bits p in
+    Math.nat_times_nat_is_nat p.l (32 * e);
+    Math.nat_times_nat_is_nat p.k (32 * e);
+    assert_norm (pow2 12 == 4096);
     sk_layout p;
-    let e = eta_bits p in
     let s1b = vec_bit_pack p.eta e p.l s1 in
     let s2b = vec_bit_pack p.eta e p.k s2 in
     let t0b = vec_bit_pack (pow2 12) 13 p.k t0 in

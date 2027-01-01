@@ -1000,6 +1000,10 @@ let halve_pow2 (vp b: nat)
   = pow2_one b;
     Math.pow2_double_sum (b - 1)
 
+let sz_le_one (x: SZ.t)
+  : Lemma (requires not (SZ.gt x 1sz) /\ 0 < SZ.v x) (ensures SZ.v x == 1)
+  = ()
+
 (** Where {!precomp}'s descent ends: at [p == 1] the exponent is [mm], and
     [2 ^ mm] is [R]. *)
 let precomp_final (mm: nat) (vp: pos) (nn: nat)
@@ -1281,6 +1285,7 @@ ensures exists* (v v1 v2 v3: Seq.seq S64.t).
     b := SZ.sub vb 1sz;
   };
   with vpf. assert (pts_to p vpf);
+  sz_le_one vpf;
   precomp_final (SZ.v mm) (SZ.v vpf) (SZ.v nn);
   ()
 }

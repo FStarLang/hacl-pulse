@@ -1115,6 +1115,11 @@ let sqr_step (ak x t d: nat) (k: nat)
           (ensures (x + wt k * ak) * (x + wt k * ak) ==
                    2 * (t + (x * ak) * wt k) + (d + (ak * ak) * wt (2 * k)))
   = wt_add k k;
+    Math.distributivity_add_left x (wt k * ak) (x + wt k * ak);
+    Math.distributivity_add_right x x (wt k * ak);
+    Math.distributivity_add_right (wt k * ak) x (wt k * ak);
+    Math.swap_mul (wt k * ak) x;
+    Math.paren_mul_right x ak (wt k);
     Math.paren_mul_right (wt k) ak (wt k * ak);
     Math.swap_mul (wt k) ak;
     Math.paren_mul_right ak (wt k) (wt k * ak);
@@ -1153,7 +1158,9 @@ let tri_carry (v: Seq.seq S64.t) (p: nat { p + 1 < Seq.length v }) (c: S64.t)
   : Lemma (requires S64.v (Seq.index v p) == 0 /\ S64.v (Seq.index v (p + 1)) == 0)
           (ensures pre (Seq.upd v p c) (p + 2) == pre v p + wt p * S64.v c)
   = pre_carry v p c;
-    pre_snoc (Seq.upd v p c) (p + 1)
+    pre_snoc (Seq.upd v p c) (p + 1);
+    assert (S64.v (Seq.index (Seq.upd v p c) (p + 1)) == 0);
+    Math.mul_zero_right_is_zero (wt (p + 1))
 
 (** One whole step of the triangle loop, as a lemma about sequences rather
     than about the array.  Stating it here rather than in the loop body is

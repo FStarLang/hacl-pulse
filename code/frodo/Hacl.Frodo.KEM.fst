@@ -72,6 +72,10 @@ let slice_eq (v: Seq.seq S8.t) (base: nat) (r: Seq.seq S8.t)
           (ensures r == Seq.slice v base (base + Seq.length r))
   = Seq.lemma_eq_intro r (Seq.slice v base (base + Seq.length r))
 
+let slice_self_eq (v: Seq.seq S8.t) (i: nat) (j: nat { i <= j /\ j <= Seq.length v })
+  : Lemma (Seq.slice v i j == Seq.slice v i (i + Seq.length (Seq.slice v i j)))
+  = slice_eq v i (Seq.slice v i j)
+
 let append2_eq (a b res: Seq.seq S8.t)
   : Lemma (requires Seq.length res == Seq.length a + Seq.length b /\
                     (forall (k: nat). k < Seq.length a ==> Seq.index res k == Seq.index a k) /\
@@ -322,8 +326,7 @@ ensures exists* vpk vsk.
   let e = Mem.alloc (S16.zero <: S16.t) ents;
   with vr. assert (A.pts_to r vr);
   slice_eq vr 0 (Seq.slice vr 0 (secretmatrixbytes p));
-  slice_eq vr (secretmatrixbytes p)
-           (Seq.slice vr (secretmatrixbytes p) (2 * secretmatrixbytes p));
+  slice_self_eq vr (secretmatrixbytes p) (2 * secretmatrixbytes p);
   assert (pure (vr == shake p (Seq.cons (S8.classify 0x5fuy)
                                  (Seq.slice vcoins (crypto_bytes p) (2 * crypto_bytes p)))
                               (2 * secretmatrixbytes p)));

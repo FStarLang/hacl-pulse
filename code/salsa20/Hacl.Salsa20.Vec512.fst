@@ -913,7 +913,10 @@ ensures exists* (vo': Seq.seq S8.t) (vv1 vk1 vu1 vt1: Seq.seq V.t).
     xor64 out msg ob x;
     with v'. assert (IO.inout out msg pm (SZ.v ob + 64) v' vm);
     chunk_step s0 c vo vm v v' (SZ.v off) (SZ.v vi) x;
-    i := SZ.add vi 1sz;
+    Math.distributivity_add_right 64 (SZ.v vi) 1;
+    let vi1 = SZ.add vi 1sz;
+    assert pure (SZ.v vi1 == SZ.v vi + 1 /\ SZ.v ob + 64 == SZ.v off + 64 * SZ.v vi1);
+    i := vi1;
   };
   with (pos: nat) v. assert (IO.inout out msg pm pos v vm);
   rewrite IO.inout out msg pm pos v vm as IO.inout out msg pm (SZ.v off + 1024) v vm;

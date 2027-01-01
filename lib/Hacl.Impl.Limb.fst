@@ -355,6 +355,9 @@ let acc_ble (a b acc: Seq.seq nat) (lim: nat) (i j: nat)
     Math.lemma_mult_le_right (lim * lim) (i + 1) nl;
     ble_mono acc (i * (lim * lim) + lim * lim) (nl * (lim * lim))
 
+let sz_lt_false (x n: SZ.t)
+  : Lemma (requires SZ.v x <= SZ.v n /\ false == SZ.lt x n) (ensures SZ.v x == SZ.v n) = ()
+
 #push-options "--z3rlimit 300"
 
 fn mul_columns (t: A.array S128.t) (a b: A.array S64.t) (lim: erased nat)
@@ -426,7 +429,12 @@ ensures exists* (vt': Seq.seq S128.t).
                      (SZ.v vi) (SZ.v vj);
       j := SZ.add vj 1sz;
     };
+    with vj' v'. assert (pts_to j vj' ** A.pts_to t v');
+    sz_lt_false vj' 8sz;
+    assert (pure (SZ.v vj' == nl));
+    assert (pure (rowj (vals va) (vals vb) (SZ.v vi) (SZ.v vj') == row (vals va) (vals vb) (SZ.v vi)));
     part_step (vals va) (vals vb) (SZ.v vi);
+    assert (pure (vals128 v' == part (vals va) (vals vb) (SZ.v vi + 1)));
     i := SZ.add vi 1sz;
   };
   part_ble (vals va) (vals vb) lim lim nl;

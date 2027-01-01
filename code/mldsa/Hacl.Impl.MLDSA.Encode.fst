@@ -200,6 +200,8 @@ ensures exists* v. A.pts_to out v ** A.pts_to f #p vf **
     KP.enc_acc_bound (SZ.v d) (src signed (S32.v b) vf) (SZ.v vi) (SZ.v vo) (SZ.v vn);
     KP.enc_push (SZ.v d) (src signed (S32.v b) vf) (SZ.v vi) (SZ.v vo) (SZ.v vn);
     Math.pow2_le_compat 28 (SZ.v vn);
+    Math.lemma_mult_le_left (pow2 20) (pow2 (SZ.v vn)) (pow2 8);
+    assert_norm (pow2 28 + pow2 28 < pow2 64);
     Math.small_mod (S64.v va + S64.v y) (pow2 64);
     acc := S64.add_mod va y;
     nb := SZ.add vn d;

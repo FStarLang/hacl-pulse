@@ -141,6 +141,11 @@ let part_read (res: poly) (vs v: Seq.seq zqt) (lo len c: nat)
                    S16.v (Seq.index v (lo + len + c)) == S16.v (Seq.index vs (lo + len + c)))
   = reveal_opaque (`%part) (part res vs v lo len c)
 
+let in_done_step (lo len c k: nat)
+  : Lemma (requires k <> lo + c /\ k <> lo + len + c)
+          (ensures in_done lo len (c + 1) k == in_done lo len c k)
+  = ()
+
 let part_step (res: poly) (vs v: Seq.seq zqt) (lo len c: nat) (a d: zqt)
   : Lemma (requires part res vs v lo len c /\ c < len /\ lo + 2 * len <= n /\
                     S16.v a == Seq.index res (lo + c) /\
@@ -159,7 +164,10 @@ let part_step (res: poly) (vs v: Seq.seq zqt) (lo len c: nat) (a d: zqt)
       else begin
         Seq.lemma_index_upd2 v1 (lo + len + c) d k;
         if k = lo + c then Seq.lemma_index_upd1 v (lo + c) a
-        else Seq.lemma_index_upd2 v (lo + c) a k
+        else begin
+          Seq.lemma_index_upd2 v (lo + c) a k;
+          in_done_step lo len c k
+        end
       end);
     reveal_opaque (`%part) (part res vs v' lo len (c + 1))
 
@@ -419,6 +427,7 @@ ensures exists* v. A.pts_to f v **
     let vb = !b;
     block_fits (reveal e) (SZ.v vb);
     let zi = SZ.sub top vb;
+    assert (pure (SZ.v zi == zidx_inv (reveal e) (SZ.v vlo)));
     let z = A.(zt.(zi));
     let zs = A.(zst.(zi));
     intt_block f vlo len z zs #e #(SZ.v vb) #vs;

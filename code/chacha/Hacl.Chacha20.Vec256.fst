@@ -663,8 +663,10 @@ let chunk_step (s0: state) (c: U32.t { U32.v c + 8 <= pow2 32 })
         if off + 32 * n <= p && p < off + 32 * n + 32 then begin
           let q = p - (off + 32 * n) in
           assert (Seq.index (V.vv x) q == chunk_ks s0 c (32 * n + q));
-          assert (32 * n + q == p - off)
+          assert (32 * n + q == p - off);
+          assert (Seq.index v' p == S8.logxor (Seq.index vm p) (Seq.index (V.vv x) q))
         end
+        else assert (Seq.index v' p == Seq.index v p)
     in
     Classical.forall_intro aux
 
@@ -730,7 +732,11 @@ ensures exists* (vo': Seq.seq S8.t) (vv1 vk1 vt1: Seq.seq V.t).
     chunk_step s0 c vo vm v v' (SZ.v off) (SZ.v vi) x;
     i := SZ.add vi 1sz;
   };
+  with vi. assert (pts_to i vi);
   with (pos: nat) v. assert (IO.inout out msg pm pos v vm);
+  assert pure (SZ.v vi <= 16 /\ pos == SZ.v off + 32 * SZ.v vi);
+  assert pure (SZ.v vi == 16);
+  assert pure (pos == SZ.v off + 512);
   rewrite IO.inout out msg pm pos v vm as IO.inout out msg pm (SZ.v off + 512) v vm;
 }
 

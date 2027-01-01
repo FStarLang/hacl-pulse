@@ -195,7 +195,9 @@ let tail_generic (bl: pos) (ll len ntail: nat) (base: nat { base + len % bl == l
                     S8.classify (U8.uint_to_t ((8 * len / pow2 (8 * m)) % 256)))
           else begin
             Math.pow2_le_compat (8 * m) 64;
-            Math.small_div (8 * len) (pow2 (8 * m))
+            Math.small_div (8 * len) (pow2 (8 * m));
+            assert (Seq.index vt k == S8.classify 0uy);
+            S8.v_extensional (Seq.index vt k) (Seq.index ps (base + k))
           end
         end
     in

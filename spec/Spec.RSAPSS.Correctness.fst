@@ -232,6 +232,7 @@ let pss_encode_valid (#t: Type0) {| word t |} (p: params t)
     let masked = clear_top emBits (xor_seq db mask) in
     pss_encode_parts p sLen emBits salt msg;
     pss_db_salt p sLen emBits salt;
+    pss_db_index p sLen emBits salt 0;
     if dbLen - sLen - 1 = 0 then () else assert (S8.v (Seq.index db 0) == 0);
     clear_top_small emBits db;
     unmask emBits db mask;

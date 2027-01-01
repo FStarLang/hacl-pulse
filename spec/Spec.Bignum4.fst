@@ -499,11 +499,14 @@ let carry_step_ok (k: nat) (s: Seq.seq nat)
       let s1 = Seq.upd s k (Seq.index s k % base) in
       eval_upd s k (Seq.index s k % base);
       eval_upd s1 (k + 1) (Seq.index s (k + 1) + Seq.index s k / base);
+      Math.distributivity_add_right rad k 1;
       Math.pow2_plus (rad * k) rad;
       Math.euclidean_division_definition (Seq.index s k) base;
       Math.distributivity_add_right (pow2 (rad * (k + 1)))
         (Seq.index s (k + 1)) (Seq.index s k / base);
-      Math.paren_mul_right (pow2 (rad * k)) base (Seq.index s k / base)
+      Math.paren_mul_right (pow2 (rad * k)) base (Seq.index s k / base);
+      Math.distributivity_add_right (pow2 (rad * k))
+        (Seq.index s k % base) (base * (Seq.index s k / base))
     end
     else ()
 
