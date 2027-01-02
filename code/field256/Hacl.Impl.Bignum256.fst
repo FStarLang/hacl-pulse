@@ -104,6 +104,11 @@ let mrow_step (t ms: Seq.seq nat) (u: nat) (i: nat) (j: nat { j < Seq.length ms 
       (Seq.upd (mrow t ms u i j) (i + j)
                (Seq.index t (i + j) + u * Seq.index ms j))
 
+let mrow_at (t ms: Seq.seq nat) (u: nat) (i: nat) (j: nat { j < Seq.length ms })
+  : Lemma (requires i + Seq.length ms <= Seq.length t)
+          (ensures Seq.index (mrow t ms u i j) (i + j) == Seq.index t (i + j))
+  = ()
+
 let mrow_ble (t ms: Seq.seq nat) (u: nat) (i: nat) (j: nat { j <= Seq.length ms })
              (c: nat)
   : Lemma (requires ble t c /\ u < base /\ ble ms (base - 1))
@@ -160,6 +165,9 @@ ensures exists* (vt': Seq.seq S128.t).
     let nv = addd cur (S128.mul_wide u msj);
     A.((t.(pos) <- nv));
     vals128_upd v (SZ.v i + SZ.v vj) nv;
+    mrow_at (vals128 vt) (vals vms) (S64.v u) (SZ.v i) (SZ.v vj);
+    assert (pure (S128.v nv == Seq.index (vals128 vt) (SZ.v i + SZ.v vj) +
+                               S64.v u * Seq.index (vals vms) (SZ.v vj)));
     mrow_step (vals128 vt) (vals vms) (S64.v u) (SZ.v i) (SZ.v vj);
     j := SZ.add vj 1sz;
   };
@@ -257,6 +265,15 @@ let sum_step (v: Seq.seq S64.t) (x y: Seq.seq nat) (k: nat) (z: S64.t)
                    (forall (j: nat). j < k + 1 ==>
                       Seq.index (vals (Seq.upd v k z)) j == Seq.index x j + Seq.index y j))
   = vals_upd v k z
+
+(** The exit of the loop: the limbs are the limb-wise sum. *)
+let sum_fin (v: Seq.seq S64.t) (x y: Seq.seq nat) (k: nat)
+  : Lemma (requires k <= nl /\ k >= nl /\ Seq.length v == nl /\
+                    Seq.length x == nl /\ Seq.length y == nl /\
+                    (forall (j: nat). j < k ==>
+                       Seq.index (vals v) j == Seq.index x j + Seq.index y j))
+          (ensures vals v == addw x y)
+  = Seq.lemma_eq_intro (vals v) (addw x y)
 
 let copy128_step (v: Seq.seq S128.t) (n: nat) (w: Seq.seq nat) (o k: nat) (z: S128.t)
   : Lemma (requires Seq.length v == n /\ k < n /\ o + k < Seq.length w /\
@@ -383,9 +400,9 @@ ensures exists* (vo': Seq.seq S64.t) (vs': Seq.seq S64.t).
     i := SZ.add vi 1sz;
     assert pure (SZ.v (SZ.add vi 1sz) == SZ.v vi + 1);
   };
-  with v. assert (A.pts_to out v);
+  with vi v. assert (pts_to i vi ** A.pts_to out v);
   addw_len (vals va) (vals vb);
-  assert (pure (vals v `Seq.equal` addw (vals va) (vals vb)));
+  sum_fin v (vals va) (vals vb) (SZ.v vi);
   addw_ble (vals va) (vals vb) (base - 1) (base - 1);
   assert_norm (2 * (base - 1) + 1 < base * 2);
   assert_norm (2 * (base - 1) + 1 < pow2 64);

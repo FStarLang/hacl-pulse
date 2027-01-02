@@ -72,6 +72,7 @@ let dc_round (p: params) (c: S16.t) (kk: nat) (e: int)
     let y = (S16.v c + h) % pow2 16 in
     Math.pow2_plus (logq p - bits p) (bits p);
     Math.modulo_division_lemma y w (pow2 (bits p));
+    assert (dc p c == (y % q) / w);
     Math.pow2_modulo_modulo_lemma_1 (S16.v c + h) (logq p) 16;
     Math.lemma_mod_plus_distr_l (S16.v c) h q;
     Math.lemma_mod_plus_distr_l (kk * w + e) h q;
@@ -79,6 +80,7 @@ let dc_round (p: params) (c: S16.t) (kk: nat) (e: int)
     Math.lemma_mult_le_right w kk (pow2 (bits p) - 1);
     Math.distributivity_sub_left (pow2 (bits p)) 1 w;
     Math.small_mod (kk * w + (e + h)) q;
+    assert (y % q == (e + h) + kk * w);
     Math.lemma_div_plus (e + h) kk w;
     Math.small_div (e + h) w
 

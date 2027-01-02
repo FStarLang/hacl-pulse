@@ -101,6 +101,8 @@ let heq_unscale (s: felem) (p: proj_point)
     MA.mul_comm s3 (S.eqn_l p); MA.mul_comm s3 (S.eqn_r p);
     F.cancel (S.eqn_l p) (S.eqn_r p) s3
 
+let fsub_0 (c: felem) : Lemma (fsub c 0 == c) = M.small_mod c prime
+
 (** At [z = 0] the equation says [x^3 = 0]. *)
 let inf_shape_of (p: proj_point)
   : Lemma (requires on_curve p) (ensures Pj.inf_shape #prime p)
@@ -115,7 +117,7 @@ let inf_shape_of (p: proj_point)
       assert (fmul zz z == 0);
       assert (fmul b_coeff (fmul zz z) == 0);
       M.small_mod c prime;
-      assert (fsub c 0 == c);
+      fsub_0 c;
       assert (fadd c 0 == c);
       assert (fmul (fmul x x) x == 0);
       F.no_zero_div (fmul x x) x;

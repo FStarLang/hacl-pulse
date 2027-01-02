@@ -675,6 +675,7 @@ ensures exists* (vo: Seq.seq S8.t). A.pts_to out vo ** A.pts_to ws #pw vw **
     Math.lemma_mult_le_right (bytes #t) (SZ.v vj + 1) (SZ.v n);
     Math.distributivity_add_left (SZ.v vj) 1 (bytes #t);
     let x = A.(ws.(vj));
+    assert (pure (SZ.v (SZ.mul vj nb) == SZ.v vj * bytes #t));
     store_le #t out (SZ.mul vj nb) x;
     with vo. assert (A.pts_to out vo);
     digest_step_le #t (SZ.v n) vw (SZ.v vj) (SZ.v (SZ.mul vj nb)) vo;

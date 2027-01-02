@@ -205,6 +205,7 @@ let byte_encode_decode_at (d: pos { d < 12 }) (b: Seq.lseq S8.t (32 * d)) (i: na
   : Lemma (Seq.index (byte_encode d (widen (byte_decode d b))) i == Seq.index b i)
   = let f = widen (byte_decode d b) in
     let x = S8.v (Seq.index b i) in
+    assert (8 * i >= 0);
     byte_encode_index d f i;
     byte_val_lev d f i;
     introduce forall (j: nat). j < 8 ==> coeff_bit d f (8 * i + j) == stream_bit b (8 * i + j)

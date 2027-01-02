@@ -1382,6 +1382,7 @@ ensures exists* (vt': Seq.seq S64.t).
   sq_cross t a0 a1 a2 a3 a4 a5;
   sq_diag t a0 a1 a2 a3 a4 a5;
   sq_expand (S64.v a0) (S64.v a1) (S64.v a2) (S64.v a3) (S64.v a4) (S64.v a5);
+  ()
 }
 
 (** Montgomery's square of a number below [p], given as words. *)

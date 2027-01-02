@@ -157,6 +157,28 @@ let mix_at_15 (b: block) (x: elem)
   : Lemma (requires x == fmul 3 (Seq.index b 12) ^^ (fmul 1 (Seq.index b 13) ^^ (fmul 1 (Seq.index b 14) ^^ fmul 2 (Seq.index b 15))))
           (ensures Seq.index (mix_columns b) 15 == x) = ()
 
+(** The case split on the index, apart from the definition of [mix_columns]. *)
+let block_ext (s t: block)
+  : Lemma (requires
+                    Seq.index s 0 == Seq.index t 0 /\
+                    Seq.index s 1 == Seq.index t 1 /\
+                    Seq.index s 2 == Seq.index t 2 /\
+                    Seq.index s 3 == Seq.index t 3 /\
+                    Seq.index s 4 == Seq.index t 4 /\
+                    Seq.index s 5 == Seq.index t 5 /\
+                    Seq.index s 6 == Seq.index t 6 /\
+                    Seq.index s 7 == Seq.index t 7 /\
+                    Seq.index s 8 == Seq.index t 8 /\
+                    Seq.index s 9 == Seq.index t 9 /\
+                    Seq.index s 10 == Seq.index t 10 /\
+                    Seq.index s 11 == Seq.index t 11 /\
+                    Seq.index s 12 == Seq.index t 12 /\
+                    Seq.index s 13 == Seq.index t 13 /\
+                    Seq.index s 14 == Seq.index t 14 /\
+                    Seq.index s 15 == Seq.index t 15)
+          (ensures s == t)
+  = Seq.lemma_eq_intro s t
+
 let mix_columns_join (v0 v: Seq.seq S8.t)
   : Lemma (requires Seq.length v0 == blocklen /\ Seq.length v == blocklen /\
              Seq.index (vals v) 0 == Seq.index (mix_columns (vals v0)) 0 /\
@@ -176,7 +198,7 @@ let mix_columns_join (v0 v: Seq.seq S8.t)
              Seq.index (vals v) 14 == Seq.index (mix_columns (vals v0)) 14 /\
              Seq.index (vals v) 15 == Seq.index (mix_columns (vals v0)) 15)
           (ensures vals v == mix_columns (vals v0))
-  = Seq.lemma_eq_intro (vals v) (mix_columns (vals v0))
+  = block_ext (vals v) (mix_columns (vals v0))
 
 (** {2 SubBytes} *)
 

@@ -318,6 +318,7 @@ ensures A.pts_to out (finish vst) ** A.pts_to st #pst vst
     Math.lemma_mult_le_right 4 (SZ.v vj + 1) 5;
     Math.distributivity_add_left (SZ.v vj) 1 4;
     let x = A.(st.(vj));
+    assert (pure (SZ.v (SZ.mul vj 4sz) == SZ.v vj * 4));
     store_be #S32.t out (SZ.mul vj 4sz) x;
     with vo. assert (A.pts_to out vo);
     digest_step #S32.t state_words vst (SZ.v vj) (SZ.v (SZ.mul vj 4sz)) vo;

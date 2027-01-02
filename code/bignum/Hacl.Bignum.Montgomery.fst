@@ -1003,7 +1003,7 @@ let halve_pow2 (vp b: nat)
 (** Where {!precomp}'s descent ends: at [p == 1] the exponent is [mm], and
     [2 ^ mm] is [R]. *)
 let precomp_final (mm: nat) (vp: pos) (nn: nat)
-  : Lemma (requires vp == 1 /\ mm == rad * nn)
+  : Lemma (requires vp <= 1 /\ mm == rad * nn)
           (ensures pw 2 (ex mm vp) * wt nn == wt nn * wt nn)
   = reveal_opaque (`%ex) (ex mm vp);
     pw_pow2 mm

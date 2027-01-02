@@ -158,6 +158,19 @@ let times5_lane (a: V.t) (i: nat)
     add_lane (V.shl64 a 2ul) a i;
     lin5 (l64 a i)
 
+(** Apart from [col_lane], whose products are nonlinear. *)
+let add5_lane (p0 p1 p2 p3 p4: V.t) (i: nat)
+  : Lemma (requires i < 4 /\
+                    l64 p0 i < pow2 58 /\ l64 p1 i < pow2 58 /\ l64 p2 i < pow2 58 /\
+                    l64 p3 i < pow2 58 /\ l64 p4 i < pow2 58)
+          (ensures l64 (V.add64 (V.add64 (V.add64 (V.add64 p0 p1) p2) p3) p4) i ==
+                   l64 p0 i + l64 p1 i + l64 p2 i + l64 p3 i + l64 p4 i)
+  = assert_norm (5 * pow2 58 < pow2 64);
+    add_lane p0 p1 i;
+    add_lane (V.add64 p0 p1) p2 i;
+    add_lane (V.add64 (V.add64 p0 p1) p2) p3 i;
+    add_lane (V.add64 (V.add64 (V.add64 p0 p1) p2) p3) p4 i
+
 let col_lane (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4: V.t) (i: nat)
   : Lemma (requires i < 4 /\
                     l64 a0 i < pow2 28 /\ l64 a1 i < pow2 28 /\ l64 a2 i < pow2 28 /\
@@ -173,11 +186,7 @@ let col_lane (a0 b0 a1 b1 a2 b2 a3 b3 a4 b4: V.t) (i: nat)
     let p3 = V.mul32 a3 b3 in
     let p4 = V.mul32 a4 b4 in
     mul_lane a0 b0 i; mul_lane a1 b1 i; mul_lane a2 b2 i; mul_lane a3 b3 i; mul_lane a4 b4 i;
-    assert_norm (5 * pow2 58 < pow2 64);
-    add_lane p0 p1 i;
-    add_lane (V.add64 p0 p1) p2 i;
-    add_lane (V.add64 (V.add64 p0 p1) p2) p3 i;
-    add_lane (V.add64 (V.add64 (V.add64 p0 p1) p2) p3) p4 i
+    add5_lane p0 p1 p2 p3 p4 i
 
 #pop-options
 

@@ -217,6 +217,15 @@ let sum128_step (v: Seq.seq S128.t) (x y: Seq.seq nat) (k: nat) (z: S128.t)
                       Seq.index (vals128 (Seq.upd v k z)) j == Seq.index x j + Seq.index y j))
   = vals128_upd v k z
 
+(** The exit of the loop: the columns are the limb-wise sum. *)
+let sum128_fin (v: Seq.seq S128.t) (x y: Seq.seq nat) (k: nat)
+  : Lemma (requires k <= nl /\ k >= nl /\ Seq.length v == nl /\
+                    Seq.length x == nl /\ Seq.length y == nl /\
+                    (forall (j: nat). j < k ==>
+                       Seq.index (vals128 v) j == Seq.index x j + Seq.index y j))
+          (ensures vals128 v == addw x y)
+  = Seq.lemma_eq_intro (vals128 v) (addw x y)
+
 let copy128_step (v: Seq.seq S128.t) (n: nat) (w: Seq.seq nat) (o k: nat) (z: S128.t)
   : Lemma (requires Seq.length v == n /\ k < n /\ o + k < Seq.length w /\
                     S128.v z == Seq.index w (o + k) /\
@@ -375,9 +384,9 @@ ensures exists* (va': Seq.seq S64.t) (vs': Seq.seq S128.t).
     i := SZ.add vi 1sz;
     assert pure (SZ.v (SZ.add vi 1sz) == SZ.v vi + 1);
   };
-  with v. assert (A.pts_to s v);
+  with vi v. assert (pts_to i vi ** A.pts_to s v);
   addw_len (vals va) (vals vnm);
-  assert (pure (vals128 v `Seq.equal` addw (vals va) (vals vnm)));
+  sum128_fin v (vals va) (vals vnm) (SZ.v vi);
   addw_ble (vals va) (vals vnm) (base - 1) (base - 1);
   assert_norm (2 * (base - 1) + 1 < base * 2);
   assert_norm (2 * (base - 1) + 1 < pow2 128);
@@ -456,9 +465,9 @@ ensures exists* (vo': Seq.seq S64.t) (vs': Seq.seq S128.t).
     i := SZ.add vi 1sz;
     assert pure (SZ.v (SZ.add vi 1sz) == SZ.v vi + 1);
   };
-  with v. assert (A.pts_to s v);
+  with vi v. assert (pts_to i vi ** A.pts_to s v);
   addw_len (vals va) (vals vb);
-  assert (pure (vals128 v `Seq.equal` addw (vals va) (vals vb)));
+  sum128_fin v (vals va) (vals vb) (SZ.v vi);
   addw_ble (vals va) (vals vb) (base - 1) (base - 1);
   assert_norm (2 * (base - 1) + 1 < base * 2);
   assert_norm (2 * (base - 1) + 1 < pow2 128);
@@ -1133,57 +1142,63 @@ ensures exists* (va': Seq.seq S64.t).
 
 #pop-options
 
-(** Extending a bounded universal by one point.  Applied to the literal
-    row of {!store_be_extend}, the instance is syntactically the hypothesis,
-    so the solver never matches the eight-conjunct rows against each other. *)
-let forall_extend (n: nat) (p: (k: nat { k < n + 1 }) -> prop)
-  : Lemma (requires (forall (k: nat). k < n ==> p k) /\ p n)
-          (ensures forall (k: nat). k < n + 1 ==> p k)
-  = ()
-
 #push-options "--z3rlimit 600"
 
-[@@ FStar.Attributes.CInline]
-(** One more limb's worth of bytes in the loop invariant of {!store_be}: the
-    trichotomy is trivial, but it is the kind of step the solver will not
-    reach once the eight writes of the body are in scope. *)
-let store_be_extend (v: Seq.seq S8.t) (s: Seq.seq nat) (n: nat { n < nl })
-  : Lemma (requires Seq.length v == 32 /\ Seq.length s == nl /\
-                    (forall (k: nat). k < n ==>
-                       S8.v (Seq.index v (8 * (nl - 1 - k))) == Seq.index s k / pow2 56 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 1)) == Seq.index s k / pow2 48 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 2)) == Seq.index s k / pow2 40 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 3)) == Seq.index s k / pow2 32 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 4)) == Seq.index s k / pow2 24 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 5)) == Seq.index s k / pow2 16 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 6)) == Seq.index s k / pow2 8 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 7)) == Seq.index s k / pow2 0 % 256) /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n))) == Seq.index s n / pow2 56 % 256 /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n) + 1)) == Seq.index s n / pow2 48 % 256 /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n) + 2)) == Seq.index s n / pow2 40 % 256 /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n) + 3)) == Seq.index s n / pow2 32 % 256 /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n) + 4)) == Seq.index s n / pow2 24 % 256 /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n) + 5)) == Seq.index s n / pow2 16 % 256 /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n) + 6)) == Seq.index s n / pow2 8 % 256 /\
-                    S8.v (Seq.index v (8 * (nl - 1 - n) + 7)) == Seq.index s n / pow2 0 % 256)
-          (ensures (forall (k: nat). k < n + 1 ==>
-                       S8.v (Seq.index v (8 * (nl - 1 - k))) == Seq.index s k / pow2 56 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 1)) == Seq.index s k / pow2 48 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 2)) == Seq.index s k / pow2 40 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 3)) == Seq.index s k / pow2 32 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 4)) == Seq.index s k / pow2 24 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 5)) == Seq.index s k / pow2 16 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 6)) == Seq.index s k / pow2 8 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 7)) == Seq.index s k / pow2 0 % 256))
-  = forall_extend n (fun (k: nat { k < n + 1 }) ->
-                       S8.v (Seq.index v (8 * (nl - 1 - k))) == Seq.index s k / pow2 56 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 1)) == Seq.index s k / pow2 48 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 2)) == Seq.index s k / pow2 40 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 3)) == Seq.index s k / pow2 32 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 4)) == Seq.index s k / pow2 24 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 5)) == Seq.index s k / pow2 16 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 6)) == Seq.index s k / pow2 8 % 256 /\
-                       S8.v (Seq.index v (8 * (nl - 1 - k) + 7)) == Seq.index s k / pow2 0 % 256)
+(** The bytes of limb [k], of value [x], in the loop invariant of
+    {!store_be}.  Naming them keeps the eight divisions out of the solver's
+    sight while the other limbs are carried across the writes. *)
+let be_row (v: Seq.seq S8.t { Seq.length v == 32 }) (x: nat) (k: nat { k < nl }) : prop =
+  S8.v (Seq.index v (8 * (nl - 1 - k))) == x / pow2 56 % 256 /\
+  S8.v (Seq.index v (8 * (nl - 1 - k) + 1)) == x / pow2 48 % 256 /\
+  S8.v (Seq.index v (8 * (nl - 1 - k) + 2)) == x / pow2 40 % 256 /\
+  S8.v (Seq.index v (8 * (nl - 1 - k) + 3)) == x / pow2 32 % 256 /\
+  S8.v (Seq.index v (8 * (nl - 1 - k) + 4)) == x / pow2 24 % 256 /\
+  S8.v (Seq.index v (8 * (nl - 1 - k) + 5)) == x / pow2 16 % 256 /\
+  S8.v (Seq.index v (8 * (nl - 1 - k) + 6)) == x / pow2 8 % 256 /\
+  S8.v (Seq.index v (8 * (nl - 1 - k) + 7)) == x / pow2 0 % 256
+
+(** The eight writes of the body of {!store_be}. *)
+let upd8_at (v: Seq.seq S8.t) (o: nat) (b0 b1 b2 b3 b4 b5 b6 b7: S8.t) (v': Seq.seq S8.t)
+  : Lemma (requires Seq.length v == 32 /\ o + 8 <= 32 /\
+                    v' == Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd v o b0) (o + 1) b1) (o + 2) b2) (o + 3) b3) (o + 4) b4) (o + 5) b5) (o + 6) b6) (o + 7) b7)
+          (ensures Seq.length v' == 32 /\
+                   Seq.index v' o == b0 /\
+                   Seq.index v' (o + 1) == b1 /\
+                   Seq.index v' (o + 2) == b2 /\
+                   Seq.index v' (o + 3) == b3 /\
+                   Seq.index v' (o + 4) == b4 /\
+                   Seq.index v' (o + 5) == b5 /\
+                   Seq.index v' (o + 6) == b6 /\
+                   Seq.index v' (o + 7) == b7 /\
+                   (forall (i: nat). i < 32 /\ i >= o + 8 ==> Seq.index v' i == Seq.index v i))
+  = ()
+
+let be_row_frame (v v': (v: Seq.seq S8.t { Seq.length v == 32 })) (x: nat) (k: nat { k < nl })
+  : Lemma (requires be_row v x k /\
+                    (forall (i: nat). i < 32 /\ i >= 8 * (nl - 1 - k) ==> Seq.index v' i == Seq.index v i))
+          (ensures be_row v' x k)
+  = ()
+
+let store_step (v: Seq.seq S8.t) (s: Seq.seq nat) (n: nat { n < nl }) (o: nat)
+               (b0 b1 b2 b3 b4 b5 b6 b7: S8.t) (v': Seq.seq S8.t)
+  : Lemma (requires Seq.length v == 32 /\ Seq.length s == nl /\ o == 8 * (nl - 1 - n) /\
+                    (forall (k: nat). k < n ==> be_row v (Seq.index s k) k) /\
+                    S8.v b0 == Seq.index s n / pow2 56 % 256 /\
+                    S8.v b1 == Seq.index s n / pow2 48 % 256 /\
+                    S8.v b2 == Seq.index s n / pow2 40 % 256 /\
+                    S8.v b3 == Seq.index s n / pow2 32 % 256 /\
+                    S8.v b4 == Seq.index s n / pow2 24 % 256 /\
+                    S8.v b5 == Seq.index s n / pow2 16 % 256 /\
+                    S8.v b6 == Seq.index s n / pow2 8 % 256 /\
+                    S8.v b7 == Seq.index s n / pow2 0 % 256 /\
+                    v' == Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd (Seq.upd v o b0) (o + 1) b1) (o + 2) b2) (o + 3) b3) (o + 4) b4) (o + 5) b5) (o + 6) b6) (o + 7) b7)
+          (ensures Seq.length v' == 32 /\
+                   (forall (k: nat). k < n + 1 ==> be_row v' (Seq.index s k) k))
+  = upd8_at v o b0 b1 b2 b3 b4 b5 b6 b7 v';
+    assert (be_row v' (Seq.index s n) n);
+    introduce forall (k: nat). k < n ==> be_row v' (Seq.index s k) k
+    with introduce _ ==> _
+    with be_row_frame v v' (Seq.index s k) k
 
 fn store_be (b: A.array S8.t) (a: A.array S64.t)
             (#vb: erased (Seq.seq S8.t)) (#pa: perm) (#va: erased (Seq.seq S64.t))
@@ -1201,20 +1216,13 @@ ensures exists* (vb': Seq.seq S8.t).
   invariant exists* (vi: SZ.t) (v: Seq.seq S8.t).
     pts_to i vi ** A.pts_to b v ** A.pts_to a #pa va **
     pure (SZ.v vi <= 4 /\ Seq.length v == 32 /\
-          (forall (k: nat). k < SZ.v vi ==>
-             S8.v (Seq.index v (8 * (nl - 1 - k))) == Seq.index (vals va) k / pow2 56 % 256 /\
-             S8.v (Seq.index v (8 * (nl - 1 - k) + 1)) == Seq.index (vals va) k / pow2 48 % 256 /\
-             S8.v (Seq.index v (8 * (nl - 1 - k) + 2)) == Seq.index (vals va) k / pow2 40 % 256 /\
-             S8.v (Seq.index v (8 * (nl - 1 - k) + 3)) == Seq.index (vals va) k / pow2 32 % 256 /\
-             S8.v (Seq.index v (8 * (nl - 1 - k) + 4)) == Seq.index (vals va) k / pow2 24 % 256 /\
-             S8.v (Seq.index v (8 * (nl - 1 - k) + 5)) == Seq.index (vals va) k / pow2 16 % 256 /\
-             S8.v (Seq.index v (8 * (nl - 1 - k) + 6)) == Seq.index (vals va) k / pow2 8 % 256 /\
-             S8.v (Seq.index v (8 * (nl - 1 - k) + 7)) == Seq.index (vals va) k / pow2 0 % 256))
+          (forall (k: nat). k < SZ.v vi ==> be_row v (Seq.index (vals va) k) k))
   decreases (4 - SZ.v (!i))
   {
     let vi = !i;
     let x = A.(a.(vi));
     oct_pos vi;
+    with v0. assert (A.pts_to b v0);
     let pos = SZ.mul 8sz (SZ.sub 3sz vi);
     A.((b.(pos) <- Cast.u64_to_u8 (S64.shift_right x 56ul)));
     A.((b.(SZ.add pos 1sz) <- Cast.u64_to_u8 (S64.shift_right x 48ul)));
@@ -1225,17 +1233,17 @@ ensures exists* (vb': Seq.seq S8.t).
     A.((b.(SZ.add pos 6sz) <- Cast.u64_to_u8 (S64.shift_right x 8ul)));
     A.((b.(SZ.add pos 7sz) <- Cast.u64_to_u8 x));
     with v. assert (A.pts_to b v);
-    assert (pure (
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)))) == Seq.index (vals va) (SZ.v vi) / pow2 56 % 256 /\
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)) + 1)) == Seq.index (vals va) (SZ.v vi) / pow2 48 % 256 /\
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)) + 2)) == Seq.index (vals va) (SZ.v vi) / pow2 40 % 256 /\
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)) + 3)) == Seq.index (vals va) (SZ.v vi) / pow2 32 % 256 /\
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)) + 4)) == Seq.index (vals va) (SZ.v vi) / pow2 24 % 256 /\
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)) + 5)) == Seq.index (vals va) (SZ.v vi) / pow2 16 % 256 /\
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)) + 6)) == Seq.index (vals va) (SZ.v vi) / pow2 8 % 256 /\
-      S8.v (Seq.index v (8 * (nl - 1 - (SZ.v vi)) + 7)) == Seq.index (vals va) (SZ.v vi) / pow2 0 % 256));
-    store_be_extend v (vals va) (SZ.v vi);
+    store_step v0 (vals va) (SZ.v vi) (SZ.v pos)
+      (Cast.u64_to_u8 (S64.shift_right x 56ul))
+      (Cast.u64_to_u8 (S64.shift_right x 48ul))
+      (Cast.u64_to_u8 (S64.shift_right x 40ul))
+      (Cast.u64_to_u8 (S64.shift_right x 32ul))
+      (Cast.u64_to_u8 (S64.shift_right x 24ul))
+      (Cast.u64_to_u8 (S64.shift_right x 16ul))
+      (Cast.u64_to_u8 (S64.shift_right x 8ul))
+      (Cast.u64_to_u8 x) v;
     i := SZ.add vi 1sz;
+    assert pure (SZ.v (SZ.add vi 1sz) == SZ.v vi + 1);
   };
   with v. assert (A.pts_to b v);
   assert (pure (Seq.length v == 32 /\ bnd (vals va) base));

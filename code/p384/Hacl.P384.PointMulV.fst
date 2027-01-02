@@ -437,6 +437,7 @@ ensures exists* (wx wy wz wux wuy wuz wsx wsy wsz: Seq.seq S64.t).
   A.pts_to_len ux; A.pts_to_len uy; A.pts_to_len uz;
   A.pts_to_len sx; A.pts_to_len sy; A.pts_to_len sz;
   A.pts_to_len tx; A.pts_to_len ty; A.pts_to_len tz;
+  assert (pure (S64.v mag == 0 ==> reveal e' == reveal e));
   pok_elim vox voy voz;
   let m1 = S64.sub_mod mag (S64.classify 1uL);
   S64.logand_mask_low m1 4ul;

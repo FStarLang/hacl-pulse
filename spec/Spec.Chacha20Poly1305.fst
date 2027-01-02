@@ -63,7 +63,13 @@ let otk_is_encrypt (k: C.key) (n: C.nonce)
                Seq.index (otk k n) i)
       = C.div_lt C.size_block i (pow2 32);
         UInt.logxor_commutative #8 0 (S8.v (C.ks_byte (C.init k n 0ul) 0ul i));
-        UInt.logxor_lemma_1 #8 (S8.v (C.ks_byte (C.init k n 0ul) 0ul i))
+        UInt.logxor_lemma_1 #8 (S8.v (C.ks_byte (C.init k n 0ul) 0ul i));
+        assert (Seq.index (P.zeros 32) i == S8.classify 0uy);
+        assert (Seq.index (otk k n) i == C.ks_byte (C.init k n 0ul) 0ul i);
+        assert (Seq.index (C.chacha20 k n 0ul (P.zeros 32)) i ==
+                S8.logxor (Seq.index (P.zeros 32) i) (C.ks_byte (C.init k n 0ul) 0ul i));
+        S8.v_extensional (Seq.index (C.chacha20 k n 0ul (P.zeros 32)) i)
+                         (Seq.index (otk k n) i)
     in
     FStar.Classical.forall_intro aux;
     Seq.lemma_eq_intro (C.chacha20 k n 0ul (P.zeros 32)) (otk k n)

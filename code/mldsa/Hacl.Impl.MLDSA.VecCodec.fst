@@ -71,6 +71,12 @@ let vpack (signed: bool) (b: zq) (d: pos { d <= 20 }) (k: pos)
   : GTot (Seq.lseq S8.t (k * (32 * d)))
   = KZ.flat_of_fun_g k (32 * d) (fun i -> simple_bit_pack d (src signed b (blk k vs i)))
 
+let vpack_at (signed: bool) (b: zq) (d: pos { d <= 20 }) (k: pos)
+             (vs: Seq.seq zqt { Seq.length vs == k * n }) (i: nat { i < k })
+  : Lemma (KZ.flat_at k (32 * d) (vpack signed b d k vs) i ==
+           simple_bit_pack d (src signed b (blk k vs i)))
+  = KZ.flat_at_of_fun_g k (32 * d) (fun i -> simple_bit_pack d (src signed b (blk k vs i))) i
+
 let vpack_simple (d: pos { d <= 20 }) (k: pos) (b: zq) (vs: Seq.seq zqt { Seq.length vs == k * n })
   : Lemma (vpack false b d k vs == vec_simple_bit_pack d k (as_ints vs))
   = let aux (i: nat { i < k })
@@ -233,8 +239,7 @@ ensures exists* v. A.pts_to out v ** A.pts_to f #p vs **
     let hi = SZ.add lo 256sz;
     let blo = SZ.mul vi el;
     let bhi = SZ.add blo el;
-    KZ.flat_at_of_fun_g (SZ.v k) (32 * SZ.v d)
-      (fun i -> simple_bit_pack (SZ.v d) (src signed (S32.v b) (blk (SZ.v k) vs i))) (SZ.v vi);
+    vpack_at signed (S32.v b) (SZ.v d) (SZ.v k) vs (SZ.v vi);
     with w0. assert (A.pts_to out w0);
     let bl = Sub.sub f lo hi;
     let obl = Sub.sub out blo bhi;
